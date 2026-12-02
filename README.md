@@ -429,6 +429,21 @@ let mut config = SCStreamConfiguration::new().with_width(1920).with_height(1080)
   **26.0+** — advanced screenshots
 - **macOS 13 SDK or later** at build time
 
+Build an `x86_64` binary with a deployment target of macOS 12.3 or later. Rust builds `x86_64`
+binaries for macOS 10.12 by default. With that target, the binary loads the Swift runtime
+through `@rpath` and stops at launch with an error such as
+`Library not loaded: @rpath/libswiftCore.dylib`.
+Set `MACOSX_DEPLOYMENT_TARGET=12.3` in the environment, or set it for the project in
+`.cargo/config.toml`:
+
+```toml
+[env]
+MACOSX_DEPLOYMENT_TARGET = "12.3"
+```
+
+Cargo does not link the binary again when only this variable changes, so run `cargo clean`
+after you set it.
+
 Screen capture **always requires user permission**. To grant it:
 
 1. **System Settings → Privacy & Security → Screen Recording**
@@ -522,6 +537,7 @@ numbers at various resolutions, and tuning guidance.
 | Black / empty frames | Captured window minimized; pixel format mismatch; filter doesn't include the right display/window |
 | No audio samples | Did you set `.with_captures_audio(true)` **and** add a handler for `SCStreamOutputType::Audio`? |
 | Build fails with Swift bridge errors | `xcode-select --install`; then `cargo clean && cargo build` |
+| `Library not loaded: @rpath/libswift…` at launch | The deployment target of the binary is below macOS 12.3. Set `MACOSX_DEPLOYMENT_TARGET=12.3`, then `cargo clean && cargo build` (see [Requirements](#requirements--permissions)) |
 | App crashes after notarization | Missing `NSScreenCaptureUsageDescription` in `Info.plist` — the system terminates apps that trigger the Screen Recording TCC prompt without one (see [Requirements](#requirements--permissions)) |
 | `match` on `PixelFormat` / `SCStreamErrorCode` no longer compiles | Both are `#[non_exhaustive]` in 2.0 — add a wildcard `_ => …` arm |
 

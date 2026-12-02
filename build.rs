@@ -305,22 +305,20 @@ fn link_swift_bridge(swift_bin_dir: &str) {
     // Add rpath for Swift runtime libraries
     println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
 
-    // Add rpath for Xcode Swift runtime
     match Command::new("xcode-select").arg("-p").output() {
         Ok(output) if output.status.success() => {
             let xcode_path = String::from_utf8_lossy(&output.stdout).trim().to_string();
-            let swift_lib_path =
-                format!("{xcode_path}/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx");
-            println!("cargo:rustc-link-arg=-Wl,-rpath,{swift_lib_path}");
-            println!("cargo:rustc-link-search=native={swift_lib_path}");
+            println!(
+                "cargo:rustc-link-search=native={xcode_path}/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx"
+            );
         }
         Ok(output) => {
             // xcode-select ran but reported failure (e.g. exit code != 0).
             println!(
                 "cargo:warning=`xcode-select -p` exited non-zero (status={:?}); \
-                 the Xcode toolchain Swift rpath will not be baked in. Install \
-                 the full Xcode (not just Command Line Tools), or set \
-                 DEVELOPER_DIR to a valid Xcode path.",
+                 the linker will not find the Swift compatibility libraries of \
+                 the Xcode toolchain. Install the full Xcode (not just Command \
+                 Line Tools), or set DEVELOPER_DIR to a valid Xcode path.",
                 output.status.code()
             );
         }
@@ -328,8 +326,9 @@ fn link_swift_bridge(swift_bin_dir: &str) {
             // xcode-select binary missing or not executable.
             println!(
                 "cargo:warning=`xcode-select` could not be invoked ({err}); \
-                 the Xcode toolchain Swift rpath will not be baked in. \
-                 Install Xcode and ensure xcode-select is on PATH."
+                 the linker will not find the Swift compatibility libraries of \
+                 the Xcode toolchain. Install Xcode and ensure xcode-select is \
+                 on PATH."
             );
         }
     }
