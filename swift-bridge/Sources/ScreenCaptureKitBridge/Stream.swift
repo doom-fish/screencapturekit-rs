@@ -615,6 +615,19 @@ public func removeStreamOutput(
 
 // MARK: - Stream Lifecycle
 
+private func completeStreamOperation(
+    _ error: Error?,
+    failure: (String) -> SCBridgeError,
+    _ context: UnsafeMutableRawPointer?,
+    _ callback: @convention(c) (UnsafeMutableRawPointer?, Bool, UnsafePointer<CChar>?) -> Void
+) {
+    guard let error else {
+        callback(context, true, nil)
+        return
+    }
+    failure(error.localizedDescription).description.withCString { callback(context, false, $0) }
+}
+
 /// Starts capturing from the stream
 /// - Parameters:
 ///   - stream: The stream to start
@@ -627,14 +640,8 @@ public func startStreamCapture(
     _ callback: @escaping @convention(c) (UnsafeMutableRawPointer?, Bool, UnsafePointer<CChar>?) -> Void
 ) {
     let scStream: SCStream = unretained(stream)
-    Task {
-        do {
-            try await scStream.startCapture()
-            callback(context, true, nil)
-        } catch {
-            let bridgeError = SCBridgeError.streamError(error.localizedDescription)
-            bridgeError.description.withCString { callback(context, false, $0) }
-        }
+    scStream.startCapture { error in
+        completeStreamOperation(error, failure: SCBridgeError.streamError, context, callback)
     }
 }
 
@@ -645,15 +652,12 @@ public func startStreamCaptureWithTimeoutCleanup(
     _ callback: @escaping @convention(c) (UnsafeMutableRawPointer?, Bool, UnsafePointer<CChar>?) -> Bool
 ) {
     let scStream: SCStream = unretained(stream)
-    Task {
-        do {
-            try await scStream.startCapture()
-            if !callback(context, true, nil) {
-                try? await scStream.stopCapture()
-            }
-        } catch {
+    scStream.startCapture { error in
+        if let error {
             let bridgeError = SCBridgeError.streamError(error.localizedDescription)
             bridgeError.description.withCString { _ = callback(context, false, $0) }
+        } else if !callback(context, true, nil) {
+            scStream.stopCapture(completionHandler: nil)
         }
     }
 }
@@ -670,14 +674,8 @@ public func stopStreamCapture(
     _ callback: @escaping @convention(c) (UnsafeMutableRawPointer?, Bool, UnsafePointer<CChar>?) -> Void
 ) {
     let scStream: SCStream = unretained(stream)
-    Task {
-        do {
-            try await scStream.stopCapture()
-            callback(context, true, nil)
-        } catch {
-            let bridgeError = SCBridgeError.streamError(error.localizedDescription)
-            bridgeError.description.withCString { callback(context, false, $0) }
-        }
+    scStream.stopCapture { error in
+        completeStreamOperation(error, failure: SCBridgeError.streamError, context, callback)
     }
 }
 
@@ -696,14 +694,8 @@ public func updateStreamContentFilter(
 ) {
     let scStream: SCStream = unretained(stream)
     let scFilter: SCContentFilter = unretained(filter)
-    Task {
-        do {
-            try await scStream.updateContentFilter(scFilter)
-            callback(context, true, nil)
-        } catch {
-            let bridgeError = SCBridgeError.streamError(error.localizedDescription)
-            bridgeError.description.withCString { callback(context, false, $0) }
-        }
+    scStream.updateContentFilter(scFilter) { error in
+        completeStreamOperation(error, failure: SCBridgeError.streamError, context, callback)
     }
 }
 
@@ -724,14 +716,8 @@ public func updateStreamConfiguration(
         if #available(macOS 14.0, *) {
             let scStream: SCStream = unretained(stream)
             let scConfig: SCStreamConfiguration = unretained(config)
-            Task {
-                do {
-                    try await scStream.updateConfiguration(scConfig)
-                    callback(context, true, nil)
-                } catch {
-                    let bridgeError = SCBridgeError.configurationError(error.localizedDescription)
-                    bridgeError.description.withCString { callback(context, false, $0) }
-                }
+            scStream.updateConfiguration(scConfig) { error in
+                completeStreamOperation(error, failure: SCBridgeError.configurationError, context, callback)
             }
             return
         }

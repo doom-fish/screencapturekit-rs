@@ -393,7 +393,7 @@ return a `StreamControlFuture` you `.await`:
 Awaiting now parks the task via its `Waker` and resumes from the Swift
 completion callback, so it never blocks the executor — matching the rest of the
 `async_api` (content queries, screenshots, picker, frame iteration) and the
-underlying Swift `Task { try await … }` entry points. The returned
+underlying Swift completion handlers. The returned
 `StreamControlFuture` is `Send`, so it can be moved across `tokio::spawn`.
 
 If you specifically want a **blocking** call (e.g. from synchronous code), reach
