@@ -431,7 +431,8 @@ let mut config = SCStreamConfiguration::new().with_width(1920).with_height(1080)
 
 Build an `x86_64` binary with a deployment target of macOS 12.3 or later. Rust builds `x86_64`
 binaries for macOS 10.12 by default. With that target, the binary loads the Swift runtime
-through `@rpath` and stops at launch with `Library not loaded: @rpath/libswiftCore.dylib`.
+through `@rpath` and stops at launch with an error such as
+`Library not loaded: @rpath/libswiftCore.dylib`.
 Set `MACOSX_DEPLOYMENT_TARGET=12.3` in the environment, or set it for the project in
 `.cargo/config.toml`:
 
