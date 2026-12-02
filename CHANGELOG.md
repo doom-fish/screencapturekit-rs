@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [12.0.1] - 2026-12-02
+
 ### Fixed
 
 - A binary in another package that uses this crate now starts on Apple silicon with the default deployment target. Before, it stopped at launch with `Library not loaded: @rpath/libswift_Concurrency.dylib`, because the rpaths of the build script apply only to the targets of this package. The Swift bridge now calls the completion-handler forms of the `SCStream` start, stop and update methods. It no longer uses the Swift concurrency library ([#171](https://github.com/doom-fish/screencapturekit-rs/issues/171)).

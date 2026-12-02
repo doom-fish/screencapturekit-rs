@@ -43,7 +43,7 @@
 
 ```toml
 [dependencies]
-screencapturekit = "12.0.0"
+screencapturekit = "12.0.1"
 ```
 
 Opt-in features (additive):
@@ -62,7 +62,7 @@ Opt-in features (additive):
 `macos_*` features are **cumulative** — enabling `macos_15_0` automatically enables every earlier version. Pick the highest version your minimum-supported macOS will satisfy:
 
 ```toml
-screencapturekit = { version = "12.0.0", features = ["async", "macos_15_0"] }
+screencapturekit = { version = "12.0.1", features = ["async", "macos_15_0"] }
 ```
 
 > **Upgrading a major version?** See [`docs/MIGRATION.md`](docs/MIGRATION.md)
