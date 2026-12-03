@@ -161,7 +161,7 @@ impl eframe::App for ScreenViewerApp {
             if let Some(ref texture) = self.texture {
                 // Calculate size to fit in available space while maintaining aspect ratio
                 let available = ui.available_size();
-                let tex_size = texture.size_vec2();
+                let tex_size = texture.resolution_vec2();
                 let scale = (available.x / tex_size.x)
                     .min(available.y / tex_size.y)
                     .min(1.0);
