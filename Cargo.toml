@@ -98,7 +98,7 @@ futures-util = { version = "0.3", default-features = false }
 winit = "0.30"
 raw-window-handle = "0.6"
 criterion = { version = "0.8", features = ["html_reports"] }
-eframe = "0.37"
+eframe = "0.38"
 wgpu = "30"
 pollster = "1"
 bevy = { version = "0.20", default-features = false, features = ["bevy_asset", "bevy_winit", "bevy_render", "bevy_sprite", "bevy_core_pipeline", "x11"] }
