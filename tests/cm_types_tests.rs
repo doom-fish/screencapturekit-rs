@@ -5,7 +5,7 @@
 use screencapturekit::cm::{CMSampleTimingInfo, CMTime};
 
 extern "C" {
-    fn cm_test_copy_nsvalue_dirty_rects(
+    fn cm_test_copy_dictionary_dirty_rects(
         values: *const f64,
         count: usize,
         out_rects: *mut *mut std::ffi::c_void,
@@ -176,13 +176,13 @@ fn test_sample_buffer_pixel_buffer_is_retained_and_specific() {
 }
 
 #[test]
-fn test_dirty_rect_parser_decodes_nsvalue_rectangles() {
+fn test_dirty_rect_parser_decodes_dictionary_rectangles() {
     let expected = [1.5, 2.5, 30.0, 40.0, 10.0, 20.0, 3.0, 4.0];
     let mut rects = std::ptr::null_mut();
     let mut count = 0;
 
     let decoded = unsafe {
-        cm_test_copy_nsvalue_dirty_rects(
+        cm_test_copy_dictionary_dirty_rects(
             expected.as_ptr(),
             expected.len() / 4,
             &raw mut rects,
