@@ -238,7 +238,10 @@ func copyDirtyRects(_ value: Any?) -> (UnsafeMutableRawPointer, UInt)? {
 
     var rects: [CGRect] = []
     for item in dirtyRects {
-        if let value = item as? NSValue {
+        if let dict = item as? [String: Any],
+           let rect = CGRect(dictionaryRepresentation: dict as CFDictionary) {
+            rects.append(rect)
+        } else if let value = item as? NSValue {
             rects.append(value.rectValue)
         }
     }
@@ -254,8 +257,8 @@ func copyDirtyRects(_ value: Any?) -> (UnsafeMutableRawPointer, UInt)? {
     return (UnsafeMutableRawPointer(rectsPtr), UInt(rects.count))
 }
 
-@_cdecl("cm_test_copy_nsvalue_dirty_rects")
-public func cm_test_copy_nsvalue_dirty_rects(
+@_cdecl("cm_test_copy_dictionary_dirty_rects")
+public func cm_test_copy_dictionary_dirty_rects(
     _ values: UnsafePointer<Float64>,
     _ count: UInt,
     _ outRects: UnsafeMutablePointer<UnsafeMutableRawPointer?>,
@@ -265,15 +268,15 @@ public func cm_test_copy_nsvalue_dirty_rects(
     outCount.pointee = 0
     guard count > 0, count <= UInt(Int.max / 4) else { return false }
 
-    var boxed: [NSValue] = []
+    var boxed: [CFDictionary] = []
     boxed.reserveCapacity(Int(count))
     for index in 0 ..< Int(count) {
-        boxed.append(NSValue(rect: CGRect(
+        boxed.append(CGRect(
             x: values[index * 4],
             y: values[index * 4 + 1],
             width: values[index * 4 + 2],
             height: values[index * 4 + 3]
-        )))
+        ).dictionaryRepresentation)
     }
     guard let (rects, decodedCount) = copyDirtyRects(boxed) else { return false }
     outRects.pointee = rects

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `dirty_rects()` and `frame_info()` now read dirty rectangles stored as `CGRect` dictionaries. They still accept the documented `NSValue` form ([#174](https://github.com/doom-fish/screencapturekit-rs/issues/174)).
+
 ## [12.0.1] - 2026-12-02
 
 ### Fixed
