@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [12.0.2] - 2026-12-09
+
 ### Fixed
 
-- `dirty_rects()` and `frame_info()` now read dirty rectangles stored as `CGRect` dictionaries. They still accept the documented `NSValue` form ([#174](https://github.com/doom-fish/screencapturekit-rs/issues/174)).
+- `dirty_rects()` and `frame_info()` read `CGRect` dictionaries. They still accept the `NSValue` form ([#174](https://github.com/doom-fish/screencapturekit-rs/issues/174)).
+
+### Changed
+
+- The egui examples use eframe 0.38.
 
 ## [12.0.1] - 2026-12-02
 
