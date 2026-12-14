@@ -358,16 +358,16 @@ version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "799ab3415228df60c174342065a1c8270ddeaaa35770b2e4ec7a3f63def6199c"
 dependencies = [
- "doom-fish-utils 0.5.0",
+ "doom-fish-utils",
 ]
 
 [[package]]
 name = "apple-metal"
-version = "0.10.4"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e5ecd43c9a8443c6ea515108326330313d6390a0383152e6c2db7b776123974"
+checksum = "2b9bae83dda1b549fe7632cd91a72b0a43e2096adea815ddfd2a69bc7d626cf9"
 dependencies = [
- "doom-fish-utils 0.4.3",
+ "doom-fish-utils",
 ]
 
 [[package]]
@@ -2150,12 +2150,6 @@ checksum = "d4b8a88685455ed29a21542a33abd9cb6510b6b129abadabdcef0f4c55bc8f61"
 dependencies = [
  "litrs",
 ]
-
-[[package]]
-name = "doom-fish-utils"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b17b6b508be066ed1f17547113c170b9105d9b7d9ba0a9c86b6dc767167ec0f3"
 
 [[package]]
 name = "doom-fish-utils"
